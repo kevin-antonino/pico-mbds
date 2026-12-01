@@ -5,6 +5,7 @@ BaseDriveSystem::BaseDriveSystem(){
 }
 
 BaseDriveSystemInitStatus BaseDriveSystem::initialize(){
+    serial_.initialize();
     for (int i{}; i<4; ++i) {
         WheelSpeedControllerInitStatus status = wheel_ctl_[i].initialize(BASE_DRIVE_CONFIG[i]);
         if (status != WheelSpeedControllerInitStatus::READY){
@@ -19,7 +20,12 @@ void BaseDriveSystem::execute() {
     // Pull latest commands from Pi
     serial_.execute();
     if (serial_.get_status() == SerialInterfaceStatus::VALID_MESSAGE){
-        set_speed_commands(serial_.get_commands());
+        const std::array<float, 4> wheel_cmds_radps = serial_.get_commands();
+        if (valid_command(wheel_cmds_radps)){
+            for (int i{}; i<4 ++i){
+                wheel_ctl_[i].set_speed_command(wheel_cmds_radps[i]);
+            }
+        }
     }
 
     // Run the motor controllers
@@ -30,12 +36,11 @@ void BaseDriveSystem::execute() {
     }
 
     // Handle modes
-    // Current plan is to just force everything into the same mode for safety 
     if (mode_ == BaseDriveSystemMode::ACTIVE){
         for (int i{}; i<4; ++i) {
             if (wheel_modes[i] == WheelSpeedControllerMode::LOCKOUT) {
                 for (int i{}; i<4; ++i) {
-                    wheel_ctl_[i].lockout();
+                    wheel_ctl_[i].lockout(); // Current plan is to just force everything into the same mode for safety 
                 }
                 mode_ = BaseDriveSystemMode::LOCKOUT;
                 return;
@@ -51,10 +56,17 @@ void BaseDriveSystem::execute() {
     }
 }
 
-void BaseDriveSystem::set_speed_commands(std::array<float, 4> wheel_cmds_radps){
-   // Add nan check...
-   
+bool BaseDriveSystem::valid_command(std::array<float, 4> &wheel_cmds_radps) const {
+    bool valid = true;    
     for (int i{}; i<4 ++i){
-        wheel_ctl_[i].set_speed_command(wheel_cmds_radps[i]);
+        if (~std::isfinite(wheel_cmds_radps[i]){
+            valid = false;
+        }
     }
+    if ((std::fabs(wheel_cmds_radps[0] - wheel_cmds_radps[2]) > EPS1) || 
+        (std::fabs(wheel_cmds_radps[1] - wheel_cmds_radps[3]) > EPS1)){
+        valid = false;
+    }
+    // Perhaps add a check for max difference in speeds on same axis
+    return valid;
 }
