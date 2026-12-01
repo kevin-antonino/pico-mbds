@@ -4,6 +4,10 @@
 
 enum class SerialInterfaceStatus{PROCESSING, OVERFLOW, LINE_READY, BAD_PARSE, VALID_MESSAGE};
 
+void SerialInterface::initialize(){
+    stdio_init_all(); // USB only for now 
+}
+
 void SerialInterface::execute(){
     poll_stream();
     if (status_ == SerialInterfaceStatus::LINE_READY){
