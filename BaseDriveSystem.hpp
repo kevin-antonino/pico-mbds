@@ -1,7 +1,7 @@
 #include "WheelSpeedController.hpp"
 
-enum class BaseDriveSystemInitStatus{ READY, FAILED };
-enum class BaseDriveSystemMode{ ACTIVE, INACTIVE, LOCKOUT };
+enum class BaseDriveSystemInitStatus{READY, FAILED};
+enum class BaseDriveSystemMode{ACTIVE, INACTIVE, LOCKOUT};
 
 class BaseDriveSystem{
     public:

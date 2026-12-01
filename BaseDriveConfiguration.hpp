@@ -1,41 +1,42 @@
 #include "WheelSpeedController.hpp"
+#include<array.h>
 
 constexpr WheelSpeedControllerConfig front_left_config = {
-    .pwm_pin = 6;
-    .dir_pin = 7;
+    .pwm_pin = 27,
+    .dir_pin = 26,
     .encoder_config = {
-        .encoder_AB_pin = 16;
-        .calibration_data = {0, 64, 128, 192}
+        .encoder_AB_pin = 2,
+        .calibration_data = {0, 64, 128, 192},
         .invert = false;
     }
 };
 
 constexpr WheelSpeedControllerConfig front_right_config = {
-    .pwm_pin = 8;
-    .dir_pin = 9;
+    .pwm_pin = 21,
+    .dir_pin = 20,
     .encoder_config = {
-        .encoder_AB_pin = 18;
-        .calibration_data = {0, 64, 128, 192}
+        .encoder_AB_pin = 4,
+        .calibration_data = {0, 64, 128, 192},
         .invert = false;
     }
 };
 
 constexpr WheelSpeedControllerConfig rear_left_config = {
-    .pwm_pin = 10;
-    .dir_pin = 11;
+    .pwm_pin = 19,
+    .dir_pin = 18,
     .encoder_config = {
-        .encoder_AB_pin = 20;
-        .calibration_data = {0, 64, 128, 192}
+        .encoder_AB_pin = 6,
+        .calibration_data = {0, 64, 128, 192},
         .invert = false;
     }
 };
 
 constexpr WheelSpeedControllerConfig rear_right_config = {
-    .pwm_pin = 12;
-    .dir_pin = 13;
+    .pwm_pin = 17,
+    .dir_pin = 16,
     .encoder_config = {
-        .encoder_AB_pin = 26;
-        .calibration_data = {0, 64, 128, 192}
+        .encoder_AB_pin = 8,
+        .calibration_data = {0, 64, 128, 192},
         .invert = false;
     }
 };
