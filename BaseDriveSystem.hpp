@@ -21,5 +21,8 @@ class BaseDriveSystem{
         bool valid_command(const std::array<float, 4> &wheel_speed_cmds_radps) const;
         std::array<WheelSpeedController, 4> wheel_ctl_;
         BaseDriveSystemMode mode_;
+        std::array<float, 4> wheel_speeds_radps_{};
+        std::array<float, 4> wheel_speed_cmds_radps_{};
+        std::array<WheelSpeedControllerMode, 4> wheel_modes_;
         static constexpr float EPS1 = 1.0fe-2;
 };
