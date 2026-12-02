@@ -3,18 +3,23 @@
 enum class BaseDriveSystemInitStatus{READY, FAILED};
 enum class BaseDriveSystemMode{ACTIVE, INACTIVE, LOCKOUT};
 
+typedef struct BaseDriveSystemTelemetry{
+    std::array<float, 4> wheel_speeds_radps{};
+    std::array<float, 4> wheel_speed_cmds_radps{};
+    BaseDriveSystemMode mode{BaseDriveSystemMode::INACTIVE};
+    std::array<WheelSpeedControllerMode, 4> wheel_modes;
+} BaseDriveSystemTelemetry;
+
 class BaseDriveSystem{
     public:
         BaseDriveSystem();
         void initialize();
         void execute();
-        void set_wheel_speed_commands(const std::array<float, 4> &wheel_speed_cmds_radps);
-        std::array<float, 4> get_wheel_speeds() const { return wheel_speeds_radps_; };
         BaseDriveSystemTelemetry get_telemetry() const;
     
     private:
+        bool valid_command(const std::array<float, 4> &wheel_speed_cmds_radps) const;
         std::array<WheelSpeedController, 4> wheel_ctl_;
-        std::array<float, 4> wheel_speeds_radps_;
-        std::array<float, 4> wheel_speed_cmds_radps_;
         BaseDriveSystemMode mode_;
+        static constexpr float EPS1 = 1.0fe-2;
 };
