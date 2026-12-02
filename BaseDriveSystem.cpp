@@ -1,5 +1,6 @@
 #include "ControllerConfiguration.hpp"
 #include "BaseDriveSystem.hpp"
+#include<cmath>
 
 BaseDriveSystem::BaseDriveSystem(){
 }
