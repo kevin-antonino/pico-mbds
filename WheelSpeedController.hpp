@@ -28,7 +28,8 @@ class WheelSpeedController{
         WheelSpeedControllerInitStatus initialize(const WheelSpeedControllerConfig& config);
         void execute();
         void set_speed_command(float cmd_radps);
-        WheelSpeedControllerMode get_mode() const { return mode_; };
+        WheelSpeedControllerMode get_mode() const {return mode_;};
+        float get_wheel_speed() const {return encoder_.get_wheel_speed();};
         WheelSpeedControllerTelemetry get_telemetry() const;
         void lockout();
     
