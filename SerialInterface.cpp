@@ -54,9 +54,9 @@ const float SerialInterface::extract_float(const uint start_idx, const uint end_
 
     if (parse_end == temp) {
         return NAN;
+    } else {
+        return num;
     }
-
-    return num;
 }
 
 void SerialInterface::parse_buffer(){
@@ -72,7 +72,7 @@ void SerialInterface::parse_buffer(){
     }
 
     // Find where the commas are
-    for (int i{}; i<n_buffer_; ++i){
+    for (int i{1}; i<n_buffer_; ++i){
         if (buffer[i] == ','){
             comma_idx[n_commas] = i;
             n_commas++;
@@ -85,13 +85,17 @@ void SerialInterface::parse_buffer(){
     }
 
     // Extract commands
-    for (int i{}; i<2; ++i){
-        const float cmd = extract_float(comma_idx[i]+1, comma_idx[i+1])
-        if (std::isfinite(cmd)){
-            parsed_speed_cmds[i] = cmd;
-        } else {
+    parsed_speed_cmds[0] = extract_float(1, comma_idx[0]);
+    parsed_speed_cmds[1] = extract_float(comma_idx[0]+1, comma_idx[1]);
+    parsed_speed_cmds[2] = extract_float(comma_idx[1]+1, comma_idx[2]);
+    parsed_speed_cmds[3] = extract_float(comma_idx[2]+1, n_buffer_);
+
+    // Check for nan / infs
+    for (int i{}; i<4; ++i){
+        if (~std::isfinite(cmd)){
             status_ = SerialInterfaceStatus::BAD_PARSE;
             return;         
         }
-    }
+    } 
+    speed_cmds_ = parsed_speed_cmds; // update only if valid
 }
