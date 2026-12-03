@@ -87,11 +87,11 @@ void SerialInterface::parse_buffer(){
     // Extract commands
     for (int i{}; i<2; ++i){
         const float cmd = extract_float(comma_idx[i]+1, comma_idx[i+1])
-        if (cmd == NAN){
-            status_ = SerialInterfaceStatus::BAD_PARSE;
-            return;
-        } else {
+        if (std::isfinite(cmd)){
             parsed_speed_cmds[i] = cmd;
+        } else {
+            status_ = SerialInterfaceStatus::BAD_PARSE;
+            return;         
         }
     }
 }
