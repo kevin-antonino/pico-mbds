@@ -1,6 +1,7 @@
-#include "ControllerConfiguration.hpp"
+#include "BaseDriveConfiguration.hpp"
 #include "BaseDriveSystem.hpp"
 #include<cmath>
+#include<array>
 
 BaseDriveSystem::BaseDriveSystem(){
 }
@@ -23,7 +24,7 @@ void BaseDriveSystem::execute() {
     if (serial_.get_status() == SerialInterfaceStatus::VALID_MESSAGE){
         const std::array<float, 4> cmd = serial_.get_commands();
         if (valid_command(cmd)){
-            for (int i{}; i<4 ++i){
+            for (int i{}; i<4; ++i){
                 wheel_speed_cmds_radps_ = cmd;
                 wheel_ctl_[i].set_speed_command(wheel_speed_cmds_radps_[i]);
             }
@@ -31,7 +32,6 @@ void BaseDriveSystem::execute() {
     }
 
     // Run the motor controllers
-    std::array<WheelSpeedControllerMode,4> wheel_modes;
     for (int i{}; i<4; ++i) {
         wheel_ctl_[i].execute();
         wheel_modes_[i] =  wheel_ctl_[i].get_mode();
@@ -41,7 +41,7 @@ void BaseDriveSystem::execute() {
     // Handle modes
     if (mode_ == BaseDriveSystemMode::ACTIVE){
         for (int i{}; i<4; ++i) {
-            if (wheel_modes[i] == WheelSpeedControllerMode::LOCKOUT) {
+            if (wheel_modes_[i] == WheelSpeedControllerMode::LOCKOUT) {
                 for (int i{}; i<4; ++i) {
                     wheel_ctl_[i].lockout(); // Current plan is to just force everything into the same mode for safety 
                 }
@@ -52,17 +52,17 @@ void BaseDriveSystem::execute() {
     } else if (mode_ == BaseDriveSystemMode::LOCKOUT){
         mode_ = BaseDriveSystemMode::ACTIVE;
         for (int i{}; i<4; ++i) {
-            if (wheel_modes[i] != WheelSpeedControllerMode::ACTIVE) {
+            if (wheel_modes_[i] != WheelSpeedControllerMode::ACTIVE) {
                 mode_ = BaseDriveSystemMode::LOCKOUT; // wait for all wheels to recover
             }
         }
     }
 }
 
-bool BaseDriveSystem::valid_command(std::array<float, 4> &wheel_cmds_radps) const {
+bool BaseDriveSystem::valid_command(const std::array<float, 4> &wheel_cmds_radps) const {
     bool valid = true;    
-    for (int i{}; i<4 ++i){
-        if (~std::isfinite(wheel_cmds_radps[i]){
+    for (int i{}; i<4; ++i){
+        if (!std::isfinite(wheel_cmds_radps[i])){
             valid = false;
         }
     }
@@ -76,10 +76,10 @@ bool BaseDriveSystem::valid_command(std::array<float, 4> &wheel_cmds_radps) cons
 
 BaseDriveSystemTelemetry BaseDriveSystem::get_telemetry() const {
     BaseDriveSystemTelemetry telemetry = {
-        .wheel_speeds_radps = wheel_speeds_radps_;
-        .wheel_speed_cmds_radps = wheel_speed_cmds_radps_;
-        .mode = mode_;
-        .wheel_modes = wheel_modes_;
+        .wheel_speeds_radps = wheel_speeds_radps_,
+        .wheel_speed_cmds_radps = wheel_speed_cmds_radps_,
+        .mode = mode_,
+        .wheel_modes = wheel_modes_
     };
-    return telemetry
+    return telemetry;
 }

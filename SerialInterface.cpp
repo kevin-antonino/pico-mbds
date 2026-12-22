@@ -1,8 +1,7 @@
+#include "SerialInterface.hpp"
 #include <cstdlib>
 #include <cstring>
 #include <cmath> 
-
-enum class SerialInterfaceStatus{PROCESSING, OVERFLOW, LINE_READY, BAD_PARSE, VALID_MESSAGE};
 
 void SerialInterface::initialize(){
     stdio_init_all(); // USB only for now 
@@ -41,7 +40,7 @@ void SerialInterface::poll_stream(){
 
 const float SerialInterface::extract_float(const uint start_idx, const uint end_idx) const {
     const uint len = end_idx - start_idx;
-    if ((start_idx >= end_idx) || (end_idx > n_buffer_) || (len >= MAX_SERIAL_BUFFER)) {
+    if ((start_idx >= end_idx) || (end_idx > n_buffer_) || (len >= MAX_SERIAL_BUFFER - 1)) {
         return NAN; 
     }
 
@@ -65,7 +64,7 @@ void SerialInterface::parse_buffer(){
     uint n_commas = 0; 
 
     // Ensure start and end are good
-    buffer[n_buffer_] = '\0'; 
+    buffer_[n_buffer_] = '\0'; 
     if (buffer_[0] != 'c'){ 
         status_ = SerialInterfaceStatus::BAD_PARSE;
         return; // unknown starting character
@@ -73,7 +72,7 @@ void SerialInterface::parse_buffer(){
 
     // Find where the commas are
     for (int i{1}; i<n_buffer_; ++i){
-        if (buffer[i] == ','){
+        if (buffer_[i] == ','){
             comma_idx[n_commas] = i;
             n_commas++;
         }
@@ -92,10 +91,11 @@ void SerialInterface::parse_buffer(){
 
     // Check for nan / infs
     for (int i{}; i<4; ++i){
-        if (~std::isfinite(cmd)){
+        if (!std::isfinite(parsed_speed_cmds[i])){
             status_ = SerialInterfaceStatus::BAD_PARSE;
             return;         
         }
     } 
     speed_cmds_ = parsed_speed_cmds; // update only if valid
+    status_ = SerialInterfaceStatus::VALID_MESSAGE;
 }

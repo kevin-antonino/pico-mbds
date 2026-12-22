@@ -15,7 +15,9 @@ pico_sdk_init()
 
 # rest of your project
 add_executable(pico-esc
-    controller_test.cpp
+    base_drive_serial_test.cpp
+    SerialInterface.cpp
+    BaseDriveSystem.cpp
     QuadratureEncoder.cpp
     WheelSpeedController.cpp
 )

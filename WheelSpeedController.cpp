@@ -5,8 +5,8 @@
     QuadratureEncoderInitStatus encoder_status = encoder_.initialize(config.encoder_config);
     if (encoder_status != QuadratureEncoderInitStatus::READY){
         return WheelSpeedControllerInitStatus::BAD_ENCODER;
-    } else if (((dir_pin_ < 0) || (pwm_pin_ < 0)) || 
-        ((dir_pin_ > 28) || (pwm_pin_ > 28))){
+    } else if (((config.dir_pin < 0) || (config.pwm_pin < 0)) || 
+        ((config.dir_pin > 28) || (config.pwm_pin > 28))){
         return WheelSpeedControllerInitStatus::BAD_PIN;
     } else {
         pwm_pin_ = config.pwm_pin; // not the best check but it will do for now

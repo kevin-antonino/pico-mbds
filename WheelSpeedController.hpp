@@ -1,3 +1,5 @@
+#ifndef WHEELSPEEDCONTROLLER_HPP
+#define WHEELSPEEDCONTROLLER_HPP
 #include "QuadratureEncoder.hpp"
 #include "hardware/pwm.h"
 
@@ -83,3 +85,5 @@ class WheelSpeedController{
         static constexpr float MAX_SPEED_CMD_radps = NO_LOAD_SPEED_radps;
         static constexpr float MIN_SPEED_CMD_radps =  3.14159265f / 2.0f;
 };
+
+#endif

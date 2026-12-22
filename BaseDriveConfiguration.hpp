@@ -1,5 +1,5 @@
 #include "WheelSpeedController.hpp"
-#include<array.h>
+#include<array>
 
 constexpr WheelSpeedControllerConfig front_left_config = {
     .pwm_pin = 27,
@@ -7,7 +7,7 @@ constexpr WheelSpeedControllerConfig front_left_config = {
     .encoder_config = {
         .encoder_AB_pin = 2,
         .calibration_data = {0, 64, 128, 192},
-        .invert = false;
+        .invert = true
     }
 };
 
@@ -17,7 +17,7 @@ constexpr WheelSpeedControllerConfig front_right_config = {
     .encoder_config = {
         .encoder_AB_pin = 4,
         .calibration_data = {0, 64, 128, 192},
-        .invert = false;
+        .invert = false
     }
 };
 
@@ -27,7 +27,7 @@ constexpr WheelSpeedControllerConfig rear_left_config = {
     .encoder_config = {
         .encoder_AB_pin = 6,
         .calibration_data = {0, 64, 128, 192},
-        .invert = false;
+        .invert = true
     }
 };
 
@@ -37,9 +37,8 @@ constexpr WheelSpeedControllerConfig rear_right_config = {
     .encoder_config = {
         .encoder_AB_pin = 8,
         .calibration_data = {0, 64, 128, 192},
-        .invert = false;
+        .invert = false
     }
 };
-
 
 constexpr std::array<WheelSpeedControllerConfig, 4> BASE_DRIVE_CONFIG{front_left_config, front_right_config, rear_left_config, rear_right_config};
