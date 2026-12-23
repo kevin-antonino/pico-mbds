@@ -11,6 +11,7 @@
     } else {
         pwm_pin_ = config.pwm_pin; // not the best check but it will do for now
         dir_pin_ = config.dir_pin; 
+        invert_ = config.invert;
     }
 
     // init direction Pin
@@ -105,7 +106,7 @@ void WheelSpeedController::calculate_error(){
 }
 
 void WheelSpeedController::write_output_pins(){
-    gpio_put(dir_pin_, direction_);
+    gpio_put(dir_pin_, invert_ ? ~direction_ : direction_);
     pwm_set_gpio_level(pwm_pin_, pwm_cmd_);
 }
 

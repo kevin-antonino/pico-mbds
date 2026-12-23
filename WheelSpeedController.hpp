@@ -9,6 +9,7 @@ enum class WheelSpeedControllerInitStatus{READY, BAD_ENCODER, BAD_PIN};
 typedef struct WheelSpeedControllerConfig{
     uint pwm_pin;
     uint dir_pin;
+    bool invert;
     QuadratureEncoderConfig encoder_config;
 } WheelSpeedControllerConfig;
 
@@ -55,6 +56,7 @@ class WheelSpeedController{
         // config
         uint pwm_pin_;
         uint dir_pin_;
+        bool invert_{false};
 
         // Tuning Params
         static constexpr float KP = 0.5;
