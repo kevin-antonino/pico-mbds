@@ -58,7 +58,7 @@ void WheelSpeedController::lockout(){
 
 void WheelSpeedController::calculate_pwm_and_direction(){
     float motor_cmd_V{0}, duty{0};
-    motor_cmd_V = KP*error_ + KI*error_int_ + KFF*speed_cmd_radps_;
+    motor_cmd_V = (invert_ ? -1.0f : 1.0f) * (KP*error_ + KI*error_int_ + KFF*speed_cmd_radps_);
     duty = fminf(fabsf(motor_cmd_V) / SUPPLY_VOLTAGE_V, 1.0f);
     direction_ = (motor_cmd_V < 0.0f) ? 0 : 1;
     pwm_cmd_ = static_cast<uint>(duty * PWM_COUNTS_PER_CYCLE);
@@ -106,7 +106,7 @@ void WheelSpeedController::calculate_error(){
 }
 
 void WheelSpeedController::write_output_pins(){
-    gpio_put(dir_pin_, invert_ ? ~direction_ : direction_);
+    gpio_put(dir_pin_, direction_);
     pwm_set_gpio_level(pwm_pin_, pwm_cmd_);
 }
 
